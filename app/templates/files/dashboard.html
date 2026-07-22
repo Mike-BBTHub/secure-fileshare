@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — SecureShare{% endblock %}
+{% block content %}
+<h1>Welcome, {{ current_user.username }} 👋</h1>
+
+<div class="card">
+  <h2>📁 Your Files</h2>
+  {% if owned %}
+  <table>
+    <tr><th>Filename</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr>
+    {% for f in owned %}
+    <tr>
+      <td>{{ f.original_filename }}</td>
+      <td>{{ (f.file_size / 1024)|round(1) }} KB</td>
+      <td>{{ f.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        <a href="{{ url_for('files.download_form', file_id=f.id) }}" class="btn btn-success btn-sm">⬇ Download</a>
+        <a href="{{ url_for('files.share_form', file_id=f.id) }}" class="btn btn-primary btn-sm" style="margin-left:0.4rem;">🔗 Share</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p style="color:#a0aec0;">No files uploaded yet. <a href="{{ url_for('files.upload_form') }}" style="color:#63b3ed;">Upload your first file</a>.</p>
+  {% endif %}
+</div>
+
+{% if shared %}
+<div class="card">
+  <h2>🤝 Shared With You</h2>
+  <table>
+    <tr><th>Filename</th><th>Owner</th><th>Size</th><th>Actions</th></tr>
+    {% for f in shared %}
+    <tr>
+      <td>{{ f.original_filename }}</td>
+      <td>{{ f.owner.username }}</td>
+      <td>{{ (f.file_size / 1024)|round(1) }} KB</td>
+      <td>
+        <a href="{{ url_for('files.download_form', file_id=f.id) }}" class="btn btn-success btn-sm">⬇ Download</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div style="display:flex;gap:1rem;flex-wrap:wrap;">
+  <a href="{{ url_for('files.upload_form') }}" class="btn btn-primary">⬆ Upload File</a>
+  <a href="{{ url_for('audit.view_log') }}" class="btn btn-primary" style="background:#4a5568;">📋 View Audit Log</a>
+</div>
+{% endblock %}

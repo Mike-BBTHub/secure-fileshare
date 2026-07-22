@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Share File — SecureShare{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>🔗 Share: {{ file.original_filename }}</h1>
+  <h2 style="margin-bottom:0.8rem;">Grant Access</h2>
+  <label>Username to share with</label>
+  <select id="granteeUsername">
+    {% for u in users %}
+    <option value="{{ u.username }}">{{ u.username }}</option>
+    {% endfor %}
+  </select>
+  <label>Permission Level</label>
+  <select id="permission">
+    <option value="READ">READ — Download only</option>
+    <option value="WRITE">WRITE — Upload revisions</option>
+    <option value="ADMIN">ADMIN — Grant/revoke access</option>
+  </select>
+  <label>Your Password (to re-encrypt file key for recipient)</label>
+  <input type="password" id="ownerPassword" placeholder="Enter your password" />
+  <button class="btn btn-primary" onclick="doShare()">Grant Access</button>
+  <div id="msg"></div>
+</div>
+{% if acl %}
+<div class="card">
+  <h2>Current Access List</h2>
+  <table>
+    <tr><th>User</th><th>Permission</th><th>Granted</th><th>Action</th></tr>
+    {% for a in acl %}
+    <tr>
+      <td>{{ a.grantee.username }}</td>
+      <td><span class="badge badge-blue">{{ a.permission }}</span></td>
+      <td>{{ a.granted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="doRevoke('{{ a.grantee.username }}')">Revoke</button></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+<a href="{{ url_for('files.dashboard') }}" style="color:#a0aec0;font-size:0.85rem;">← Back to Dashboard</a>
+{% endblock %}
+{% block scripts %}
+<script>
+const FILE_ID = {{ file.id }};
+async function doShare() {
+  const username = document.getElementById('granteeUsername').value;
+  const permission = document.getElementById('permission').value;
+  const password = document.getElementById('ownerPassword').value;
+  if (!password) return showMsg('Password required to re-encrypt the file key.', 'error');
+  const res = await apiFetch(`/files/share/${FILE_ID}`, 'POST', { username, permission, password });
+  if (res.success) { showMsg('✅ ' + res.message, 'success'); setTimeout(() => location.reload(), 1200); }
+  else showMsg('❌ ' + (res.error || 'Failed'), 'error');
+}
+async function doRevoke(username) {
+  if (!confirm(`Revoke access for ${username}?`)) return;
+  const res = await apiFetch(`/files/revoke/${FILE_ID}`, 'POST', { username });
+  if (res.success) { showMsg('✅ ' + res.message, 'success'); setTimeout(() => location.reload(), 1200); }
+  else showMsg('❌ ' + (res.error || 'Failed'), 'error');
+}
+</script>
+{% endblock %}

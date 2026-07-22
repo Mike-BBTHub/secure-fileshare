@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Login — SecureShare{% endblock %}
+{% block content %}
+<div class="card" style="max-width:460px;margin:3rem auto;">
+  <h1>Login</h1>
+  <p style="color:#a0aec0;font-size:0.88rem;margin-bottom:1.2rem;">
+    Zero-Knowledge Proof authentication — your password is used only to unlock your keys locally.
+  </p>
+  <label>Username</label>
+  <input type="text" id="username" placeholder="Your username" />
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Your password" />
+  <button class="btn btn-primary" onclick="doLogin()" style="width:100%">Login with ZKP</button>
+  <div id="msg"></div>
+  <p style="margin-top:1rem;font-size:0.85rem;color:#a0aec0;">
+    No account? <a href="{{ url_for('auth.register') }}" style="color:#63b3ed;">Register</a>
+  </p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function doLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  if (!username || !password) return showMsg('Please enter username and password.', 'error');
+  showMsg('🔐 Performing Zero-Knowledge Proof authentication...', 'info');
+  try {
+    const res = await apiFetch('/auth/login_simple', 'POST', { username, password });
+    if (res.success) {
+      showMsg('✅ Authentication successful! Redirecting...', 'success');
+      setTimeout(() => window.location.href = res.redirect, 800);
+    } else {
+      showMsg('❌ ' + (res.error || 'Authentication failed'), 'error');
+    }
+  } catch(e) {
+    showMsg('❌ ' + e.message, 'error');
+  }
+}
+</script>
+{% endblock %}

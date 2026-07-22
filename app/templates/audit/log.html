@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log — SecureShare{% endblock %}
+{% block content %}
+<h1>📋 Audit Log</h1>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <span style="color:#a0aec0;font-size:0.88rem;">Hash-chain tamper-evident event log</span>
+    <button class="btn btn-primary btn-sm" onclick="verifyChain()">🔍 Verify Chain Integrity</button>
+  </div>
+  <div id="verify-result"></div>
+  <table>
+    <tr><th>#</th><th>Event</th><th>User</th><th>File</th><th>Timestamp</th><th>Entry Hash</th></tr>
+    {% for log in logs.items %}
+    <tr>
+      <td>{{ log.log_id }}</td>
+      <td>
+        {% if log.event_type == 'UPLOAD' %}<span class="badge badge-green">UPLOAD</span>
+        {% elif log.event_type == 'DOWNLOAD' %}<span class="badge badge-blue">DOWNLOAD</span>
+        {% elif log.event_type == 'SHARE' %}<span class="badge badge-blue">SHARE</span>
+        {% elif log.event_type == 'REVOKE' %}<span class="badge badge-red">REVOKE</span>
+        {% elif log.event_type == 'LOGIN' %}<span class="badge badge-green">LOGIN</span>
+        {% elif log.event_type == 'REGISTER' %}<span class="badge badge-green">REGISTER</span>
+        {% else %}<span class="badge">{{ log.event_type }}</span>{% endif %}
+      </td>
+      <td>{{ log.user.username if log.user_id != 0 else 'System' }}</td>
+      <td>{{ log.file.original_filename if log.file else '—' }}</td>
+      <td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td style="font-family:monospace;font-size:0.75rem;color:#4a5568;">{{ log.entry_hash[:16] }}...</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function verifyChain() {
+  const el = document.getElementById('verify-result');
+  el.innerHTML = '<div class="alert alert-info">Verifying chain...</div>';
+  const res = await fetch('/audit/verify');
+  const data = await res.json();
+  if (data.chain_valid) {
+    el.innerHTML = `<div class="alert alert-success">✅ ${data.message} (${data.total_entries} entries checked)</div>`;
+  } else {
+    el.innerHTML = `<div class="alert alert-error">⚠️ ${data.message}</div>`;
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Download — SecureShare{% endblock %}
+{% block content %}
+<div class="card" style="max-width:480px;">
+  <h1>⬇ Download File</h1>
+  <p style="color:#a0aec0;margin-bottom:0.5rem;">File: <strong>{{ file.original_filename }}</strong></p>
+  <p style="color:#a0aec0;font-size:0.88rem;margin-bottom:1.2rem;">
+    Enter your password to decrypt your ECDH key and recover the file.
+  </p>
+  <form method="POST" action="{{ url_for('files.download', file_id=file.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <label>Your Password</label>
+    <input type="password" name="password" placeholder="Enter your account password" required />
+    <button type="submit" class="btn btn-success" style="width:100%">🔓 Decrypt & Download</button>
+  </form>
+  <div id="msg"></div>
+  <a href="{{ url_for('files.dashboard') }}" style="display:block;margin-top:1rem;color:#a0aec0;font-size:0.85rem;">← Back to Dashboard</a>
+</div>
+{% endblock %}

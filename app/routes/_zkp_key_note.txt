@@ -1,0 +1,4 @@
+"""
+Extra auth endpoint — serves encrypted ZKP key data for browser-side decryption.
+Add this to auth.py
+"""

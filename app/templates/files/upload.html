@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Upload File — SecureShare{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;">
+  <h1>⬆ Upload & Encrypt File</h1>
+  <p style="color:#a0aec0;font-size:0.88rem;margin-bottom:1.2rem;">
+    Your file is encrypted with AES-256-GCM and signed with Ed25519 before upload. Max size: 50 MB.
+  </p>
+  <label>Select File</label>
+  <input type="file" id="fileInput" />
+  <label>Your Password (to unlock your signing key)</label>
+  <input type="password" id="password" placeholder="Enter your account password" />
+  <button class="btn btn-primary" onclick="doUpload()" style="width:100%">🔒 Encrypt & Upload</button>
+  <div id="msg"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function doUpload() {
+  const fileInput = document.getElementById('fileInput');
+  const password = document.getElementById('password').value;
+  if (!fileInput.files.length) return showMsg('Please select a file.', 'error');
+  if (!password) return showMsg('Password required.', 'error');
+
+  showMsg('🔐 Encrypting and uploading...', 'info');
+
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  formData.append('password', password);
+
+  const res = await fetch('/files/upload', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF_TOKEN },
+    body: formData
+  });
+  const data = await res.json();
+  if (data.success) {
+    showMsg('✅ ' + data.message, 'success');
+    setTimeout(() => window.location.href = '/files/dashboard', 1500);
+  } else {
+    showMsg('❌ ' + (data.error || 'Upload failed'), 'error');
+  }
+}
+</script>
+{% endblock %}
