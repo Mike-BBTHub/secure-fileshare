@@ -1,7 +1,8 @@
 # 🔒 SecureShare — Secure End-to-End Encrypted File Sharing System
 
 > **Professional Master's Project — Miva Open University, 2026**
-> Babatunde Ojo | Department of Information Technology
+> Babatunde Ojo | School of Computing
+> Master of Information Technology (MIT) (Specialisation: Cybersecurity)
 
 ---
 
