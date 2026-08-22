@@ -11,6 +11,9 @@ db = SQLAlchemy()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 
+def csrf_exempt(view):
+    return csrf.exempt(view)
+
 
 def create_app():
     app = Flask(__name__)
@@ -25,7 +28,8 @@ def create_app():
     login_manager.login_message = 'Please log in to access this page.'
 
     # Register blueprints
-    from .routes.auth import auth_bp
+    from .routes.auth import auth_bp, limiter
+    limiter.init_app(app)
     from .routes.files import files_bp
     from .routes.audit import audit_bp
 

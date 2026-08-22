@@ -11,9 +11,11 @@ import base64
 import json
 from datetime import datetime
 from flask import Blueprint, request, jsonify, render_template, redirect, url_for, session, flash
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_login import login_user, logout_user, login_required, current_user
 
-from .. import db
+from .. import db, csrf
 from ..models import User, AuditLog
 from ..crypto.zkp import (generate_keypair, generate_commitment, generate_challenge,
                            compute_response, verify_proof, int_to_hex, hex_to_int)
@@ -23,6 +25,8 @@ from ..crypto.pbkdf2 import encrypt_private_key, decrypt_private_key
 from ..crypto.audit_log import compute_entry_hash, GENESIS_PREV_HASH
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 def _append_audit(event_type, user_id, file_id=None):
@@ -114,6 +118,7 @@ def login():
 
 
 @auth_bp.route('/commit', methods=['POST'])
+@limiter.limit('5 per minute')
 def commit():
     """Step 1: Client sends username + commitment R. Server stores R, returns challenge c."""
     data = request.get_json()
@@ -217,6 +222,8 @@ def get_zkp_key():
     })
 
 @auth_bp.route('/login_simple', methods=['POST'])
+@csrf.exempt
+@limiter.limit('5 per minute')
 def login_simple():
     """
     Simplified login: client sends username + password.
